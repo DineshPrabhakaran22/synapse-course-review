@@ -1,0 +1,17 @@
+services:
+  postgres:
+    image: postgres:18.1
+    container_name: across-postgres
+    ports:
+      - "5543:5432"
+    volumes:
+      - postgres-data:/var/lib/postgres/data
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - TZ=UTC
+      - PGTZ=UTC
+      - POSTGRES_INITDB_ARGS=--locale-provider=icu --icu-locale=und --encoding=UTF8 --data-checksums --auth-local=scram-sha-256 --auth-host=scram-sha-256
+
+volumes:
+  postgres-data:

@@ -1,0 +1,28 @@
+model AcademicWork {
+    id          String   @id @default(uuid()) @db.Uuid
+    type        WorkType
+    title       String
+    description String
+
+    department   Department @relation(fields: [departmentId], references: [id])
+    departmentId String     @db.Uuid
+
+    // Supervisor (professor/staff)
+    supervisor   User   @relation("WorkSupervisor", fields: [supervisorId], references: [id])
+    supervisorId String @db.Uuid
+
+    // Student (optional)
+    student   User?   @relation("WorkStudent", fields: [studentId], references: [id])
+    studentId String? @db.Uuid
+
+    // Audit fields
+    createdAt DateTime @default(now()) // set automatically on insert
+    updatedAt DateTime @updatedAt // auto-updated on every change
+
+    @@map("academic_works")
+}
+
+enum WorkType {
+    THESIS
+    PROJECT
+}

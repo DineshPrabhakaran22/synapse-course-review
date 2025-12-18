@@ -1,0 +1,52 @@
+model User {
+  id             String   @id @default(uuid()) @db.Uuid
+  email          String   @unique
+  passwordHash   String
+  name           String
+  role           UserRole
+  universityId   String?  @db.Uuid
+  studyProgramId String?  @db.Uuid
+
+  emailVerified DateTime?
+
+  // Audit fields
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  atomicLearningUnits AtomicLearningUnit[]
+  university          University?          @relation(fields: [universityId], references: [id])
+  studyProgram        StudyProgram?        @relation(fields: [studyProgramId], references: [id])
+
+  // Teaching relation
+  scheduledCourses ScheduledCourse[] @relation("ScheduledCourseInstructors") // courses this user teaches
+
+  // Student relation
+  registeredCourses RegisteredCourse[] // courses this user is enrolled in
+  registeredEvents  RegisteredEvent[]
+  recommendedEvents RecommendedEvent[]
+
+  // Relations to AcademicWork
+  supervisedWorks         AcademicWork[]           @relation("WorkSupervisor")
+  studentWorks            AcademicWork[]           @relation("WorkStudent")
+  emailVerificationTokens EmailVerificationToken[]
+
+  // Messaging relations
+  sentMessages     Message[] @relation("SentMessages")
+  receivedMessages Message[] @relation("ReceivedMessages")
+
+  // Owner of scheduled courses
+  ownedScheduledCourses ScheduledCourse[] @relation("ScheduledCourseOwner")
+
+  @@index([email])
+  @@index([role])
+  @@map("users")
+}
+
+enum UserRole {
+  STUDENT
+  PHD_STUDENT
+  STUDENT_ASSISTANT
+  ACADEMIC_STAFF
+  ADMINISTRATIVE_STAFF
+  SUPER_ADMIN
+}

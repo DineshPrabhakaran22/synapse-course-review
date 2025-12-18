@@ -1,0 +1,14 @@
+model Message {
+    id           Int      @id @default(autoincrement()) // sequential ID for cursor pagination
+    senderId     String   @db.Uuid
+    recipientId  String   @db.Uuid
+    content      String
+    createdAt    DateTime @default(now())
+    updatedAt    DateTime @updatedAt
+    isRead       Boolean  @default(false)
+
+    sender    User @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+    recipient User @relation("ReceivedMessages", fields: [recipientId], references: [id], onDelete: Cascade)
+
+    @@map("messages")
+}

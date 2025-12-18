@@ -1,0 +1,50 @@
+model Event {
+    id                String   @id @default(uuid()) @db.Uuid
+    title             String
+    description       String
+    startDate         DateTime
+    endDate           DateTime
+    scheduledCourseId String?  @db.Uuid
+
+    // Audit fields
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    scheduledCourse   ScheduledCourse?   @relation(fields: [scheduledCourseId], references: [id], onDelete: Cascade)
+    registeredEvents  RegisteredEvent[]
+    recommendedEvents RecommendedEvent[]
+
+    @@map("events")
+}
+
+model RegisteredEvent {
+    id      String @id @default(uuid()) @db.Uuid
+    userId  String @db.Uuid
+    eventId String @db.Uuid
+
+    // Audit fields
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+    event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+    @@unique([userId, eventId])
+    @@map("registered_events")
+}
+
+model RecommendedEvent {
+    id      String @id @default(uuid()) @db.Uuid
+    eventId String @db.Uuid
+    userId  String @db.Uuid
+
+    // Audit fields
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+    user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@unique([eventId, userId])
+    @@map("recommended_events")
+}

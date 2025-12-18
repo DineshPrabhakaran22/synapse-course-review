@@ -1,0 +1,163 @@
+model CurricularCourse {
+    id           String @id @default(uuid()) @db.Uuid
+    courseCode   String @unique // Permanent catalog identifier
+    departmentId String @db.Uuid
+
+    // Basic Information
+    title       String
+    ectsCredits Int
+    studyLevel  LevelOfStudy
+    language    Language
+
+    // Content Description
+    shortDescription  String
+    learningOutcomes  String
+    courseContent     String
+    entryRequirements String
+    teachingMethods   String
+    assessmentMethods String
+
+    // Audit fields
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    // Relations
+    department       Department           @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+    scheduledCourses ScheduledCourse[] // Semester-specific offerings
+    alus             AtomicLearningUnit[] // ALUs defined under this curricular course
+    studyPrograms    StudyProgram[] // Programs that include this course
+
+    @@index([courseCode])
+    @@index([studyLevel])
+    @@index([departmentId])
+    @@map("curricular_courses")
+}
+
+model ScheduledCourse {
+    id                 String @id @default(uuid()) @db.Uuid
+    curricularCourseId String @db.Uuid
+
+    // Owner / creator
+    userId String @db.Uuid
+    user   User   @relation("ScheduledCourseOwner", fields: [userId], references: [id], onDelete: Cascade)
+
+    // Semester-specific details
+    semester              Semester
+    startDate             DateTime
+    endDate               DateTime
+    contactHours          Int
+    independentStudyHours Int
+    assessmentTaskHours   Int
+    teachingMethods       String
+    assessmentMethods     String
+
+    // Relations
+    curricularCourse CurricularCourse @relation(fields: [curricularCourseId], references: [id], onDelete: Cascade)
+
+    // Many-to-many instructors
+    instructors User[] @relation("ScheduledCourseInstructors")
+
+    registeredCourses  RegisteredCourse[]
+    events             Event[]
+    recommendedCourses RecommendedCourse[]
+
+    // Audit fields
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@unique([curricularCourseId, semester])
+    @@index([curricularCourseId])
+    @@index([userId])
+    @@map("scheduled_courses")
+}
+
+model AtomicLearningUnit {
+    id                 String @id @default(uuid()) @db.Uuid
+    aluCode            String @unique
+    departmentId       String @db.Uuid
+    curricularCourseId String @db.Uuid
+
+    // Basic Information
+    title      String
+    studyLevel LevelOfStudy
+    language   Language
+
+    // Content Description
+    shortDescription  String
+    learningOutcomes  String
+    teachingMethods   String
+    assessmentMethods String
+
+    // Duration & Schedule
+    durationMinutes Int
+    semester        Semester
+    startDate       DateTime
+    endDate         DateTime
+
+    // Audit fields
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    // Relations
+    department       Department       @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+    curricularCourse CurricularCourse @relation(fields: [curricularCourseId], references: [id], onDelete: Cascade)
+    instructors      User[]
+
+    @@index([aluCode])
+    @@index([studyLevel])
+    @@index([departmentId])
+    @@index([curricularCourseId])
+    @@map("atomic_learning_units")
+}
+
+model RegisteredCourse {
+    id       String @id @default(uuid()) @db.Uuid
+    userId   String @db.Uuid
+    courseId String @db.Uuid
+
+    // Audit fields
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    user   User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+    course ScheduledCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+    @@unique([userId, courseId])
+    @@map("registered_courses")
+}
+
+model RecommendedCourse {
+    id             String @id @default(uuid()) @db.Uuid
+    courseId       String @db.Uuid
+    studyProgramId String @db.Uuid
+
+    // Audit fields
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    course       ScheduledCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+    studyProgram StudyProgram    @relation(fields: [studyProgramId], references: [id], onDelete: Cascade)
+
+    @@unique([courseId, studyProgramId])
+    @@map("recommended_courses")
+}
+
+enum LevelOfStudy {
+    BACHELOR
+    MASTER
+    DOCTORAL
+    LIFELONG_LEARNING
+}
+
+enum Semester {
+    FALL
+    SPRING
+    SUMMER
+    WINTER
+    YEAR_ROUND
+}
+
+enum Language {
+    ENGLISH
+    GERMAN
+}

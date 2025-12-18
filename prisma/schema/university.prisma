@@ -1,0 +1,59 @@
+model University {
+  id         String @id @default(uuid()) @db.Uuid
+  name       String
+  websiteUrl String @unique
+
+  departments  Department[]
+  users        User[]
+  allowedUsers AllowedUser[]
+
+  // Audit fields
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("universities")
+}
+
+model Department {
+  id           String @id @default(uuid()) @db.Uuid
+  name         String
+  universityId String @db.Uuid
+
+  university    University     @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  studyPrograms StudyProgram[]
+  academicWorks AcademicWork[]
+
+  // Audit fields
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  curricularCourses   CurricularCourse[]
+  atomicLearningUnits AtomicLearningUnit[]
+
+  @@unique([name, universityId], name: "name_universityId")
+  @@map("departments")
+}
+
+model StudyProgram {
+  id           String @id @default(uuid()) @db.Uuid
+  name         String
+  degree       Degree
+  departmentId String @db.Uuid
+
+  department         Department          @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  curricularCourses  CurricularCourse[] // Program requirements reference catalog courses
+  recommendedCourses RecommendedCourse[]
+
+  // Audit fields
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  students  User[]
+
+  @@map("study_programs")
+}
+
+enum Degree {
+  BACHELOR
+  MASTER
+  DOCTORAL
+}
